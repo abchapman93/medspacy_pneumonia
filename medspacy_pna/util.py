@@ -2,7 +2,7 @@ import medspacy
 
 from medspacy.preprocess import Preprocessor
 from medspacy.target_matcher import ConceptTagger
-from medspacy.context import ConTextComponent
+from medspacy.context import ConText
 from medspacy.section_detection import Sectionizer
 from medspacy.postprocess import Postprocessor
 
@@ -210,8 +210,6 @@ def build_nlp(domain=None, doc_cls_schema=None, cfg_file=None, model=None, doc_c
 
     if model is None:
         nlp = medspacy.load("en_core_web_sm", enable=["tokenizer", "medspacy_target_matcher"])
-        for pipe in ('attribute_ruler', 'ner', 'lemmatizer'):
-            nlp.remove_pipe(pipe)
     elif model == "medspacy":
         nlp = medspacy.load(enable=["tokenizer", "sentencizer", "medspacy_target_matcher"])
     else:
@@ -227,15 +225,16 @@ def build_nlp(domain=None, doc_cls_schema=None, cfg_file=None, model=None, doc_c
 
     nlp.add_pipe("medspacy_concept_tagger", before="medspacy_target_matcher")
 
-    context_config = {"rules": None}
+    # Replace the default context component (which has default rules) with an empty one
+    # Our domain-specific rules will be added later from the config files
+    nlp.remove_pipe("medspacy_context")
+    # match_target_sents_only=False: workaround for bug in medspaCy 1.3.1 where
+    # multi-sentence docs lose modifiers in non-first target sentences
+    context_config = {"rules": None, "match_target_sents_only": False}
     nlp.add_pipe("medspacy_context", after="medspacy_target_matcher", config=context_config)
 
-    # TODO: Cannot figure out how this is getting disabled within the call above to add_pipe()
-    # Very confusing how this is happening....
-    nlp.enable_pipe("medspacy_context")
-
-    section_attrs = SECTION_ATTRS.get(domain, False)
-    sectionizer_config = {"rules": None, 'phrase_matcher_attr': "LOWER", 'add_attrs': section_attrs}
+    section_attrs = SECTION_ATTRS.get(domain, None)
+    sectionizer_config = {"rules": None, 'phrase_matcher_attr': "LOWER", 'span_attrs': section_attrs}
     nlp.add_pipe("medspacy_sectionizer", config = sectionizer_config, after="medspacy_context")
 
     debug = False

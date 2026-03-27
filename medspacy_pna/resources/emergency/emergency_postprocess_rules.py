@@ -14,7 +14,7 @@ postprocess_rules = [
                 PostprocessingPattern(lambda ent: ent.sent._.contains(r"(chest|cxr|x-ray|imaging)", regex=True, case_insensitive=True)),
             )
         ],
-        action=set_ignored, action_args=(False,),
+        action=set_ignored, value=False,
         description="Ignore mentions of terms like 'infectious disease' unless they appear in imaging or in the context of 'chest'"
     ),
 

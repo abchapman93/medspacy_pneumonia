@@ -21,13 +21,13 @@ resource_files = package_files("./medspacy_pna/resources")
 
 setup(
     name="medspacy_pna",
-    version="0.0.0.3",
+    version="0.1.0",
     description="Flexible medspaCy NLP pipeline for detecting assertions of pneumonia in different clinical notes.",
     author="alec.chapman",
     author_email="alec.chapman@hsc.utah.edu",
     packages=find_namespace_packages(),
     install_requires=[
-        "medspacy>=0.2.0.0",
+        "medspacy @ git+https://github.com/medspacy/medspacy.git@alec_context_refactor",
     ],
     long_description=long_description,
     long_description_content_type="text/markdown",

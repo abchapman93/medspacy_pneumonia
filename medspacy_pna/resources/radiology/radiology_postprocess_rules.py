@@ -3,7 +3,7 @@ from medspacy.postprocess import PostprocessingPattern, PostprocessingRule
 
 from ...constants import TARGET_CONCEPTS, FINDINGS_CONCEPTS
 
-def set_custom_attribute(ent, i, attr, value=True):
+def set_custom_attribute(ent, i, input_span_type=None, span_group_name=None, attr=None, value=True):
     setattr(ent._, attr, value)
 
 def check_anatomy(ent, target, regex=True):
@@ -26,11 +26,11 @@ postprocess_rules = [
                                                                          # "report_text"
                                                                          )),
             PostprocessingPattern(postprocessing_functions.is_modified_by_category,
-                                  condition_args=("POSITIVE_EXISTENCE",),
+                                  category="POSITIVE_EXISTENCE",
                                   success_value=False
                                   ),
         ],
-        action=set_custom_attribute, action_args=("is_ignored", True,),
+        action=set_custom_attribute, attr="is_ignored", value=True,
         description="If a mention of pneumonia occurs in 'INDICATION' and is not modified by a positive modifier, "
                     "set is_ignored to True. This will also include the first line of the report text if it is not given a section."
     ),
@@ -39,7 +39,7 @@ postprocess_rules = [
             PostprocessingPattern(lambda ent:ent.label_ in TARGET_CONCEPTS),
             PostprocessingPattern(lambda ent: ent.sent._.contains(r"pulmonary arter", regex=True)),
         ],
-        action=set_custom_attribute, action_args=("is_ignored", True,),
+        action=set_custom_attribute, attr="is_ignored", value=True,
         description="If a mention of a term like opacified refers to pulmonary artery, ignore it."
     ),
 
@@ -48,7 +48,7 @@ postprocess_rules = [
             PostprocessingPattern(lambda ent: get_literal(ent) == "acute chest disease"),
             PostprocessingPattern(lambda ent: ent._.is_negated is True),
         ],
-        action=set_custom_attribute, action_args=("is_ignored", False,),
+        action=set_custom_attribute, attr="is_ignored", value=False,
         description="If the phrase 'acute chest disease' is negated, consider it a negative finding. Otherwise ignore it."
     ),
 

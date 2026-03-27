@@ -1,7 +1,30 @@
+import re
 from medspacy.postprocess import postprocessing_functions
 from medspacy.postprocess import PostprocessingPattern, PostprocessingRule
 from ...constants import PNEUMONIA_CONCEPTS, FINDINGS_CONCEPTS, TARGET_CONCEPTS
 from ..common.common_postprocess_rules import set_ignored
+
+
+def set_negated(ent, i, input_span_type=None, span_group_name=None, value=True):
+    ent._.is_negated = value
+
+
+def is_modified_by_text(span, target, regex=True):
+    """Check if a span is modified by a ConTextModifier whose text matches `target`.
+    Replaces medspacy's postprocessing_functions.is_modified_by_text which is broken
+    in medspaCy 1.3.x (ConTextModifier.span was removed).
+    """
+    doc = span.doc
+    for modifier in span._.modifiers:
+        start, end = modifier.modifier_span
+        modifier_text = doc[start:end].text
+        if regex:
+            if re.search(target, modifier_text):
+                return True
+        else:
+            if target in modifier_text:
+                return True
+    return False
 
 RAD_TERMS = {
         "cxr", "imaging", "image", "contrast", "ct",
@@ -73,7 +96,7 @@ def disambiguate_impression(span, section_title, window_size=5):
 
     return False
 
-def change_ent_section(ent, i, value):
+def change_ent_section(ent, i, input_span_type=None, span_group_name=None, value=None):
     ent._.section.category = value
 
 def disambiguate_cap(ent):
@@ -97,16 +120,16 @@ postprocess_rules = [
             PostprocessingPattern(lambda ent: disambiguate_impression(ent, ent._.section_title, window_size=5)),
             # PostprocessingPattern(lambda ent: section_preceding(ent) == "")
         ],
-        action=change_ent_section, action_args=("imaging",),
+        action=change_ent_section, value="imaging",
         description="Disambiguate between 'impression' meaning imaging and A/P"
     ),
     PostprocessingRule(
         patterns=[
             PostprocessingPattern(lambda ent: ent.label_ == "PNEUMONIA"),
-            PostprocessingPattern(lambda ent: postprocessing_functions.is_modified_by_text(ent, r"risk")),
+            PostprocessingPattern(lambda ent: is_modified_by_text(ent, r"risk")),
             PostprocessingPattern(lambda ent: postprocessing_functions.is_followed_by(ent, target="is low", window=ent.sent.end - ent.end))
         ],
-        action=postprocessing_functions.set_negated, action_args=(True,),
+        action=set_negated, value=True,
         description="Set the phrase 'the risk of pneumonia is low' to be negated"
     ),
 
@@ -117,7 +140,7 @@ postprocess_rules = [
             PostprocessingPattern(disambiguate_cap),
         ],
         action=set_ignored,
-        action_args=(False,),
+        value=False,
         description="In the medications, disambiguate 'CAP'."
     ),
 

@@ -208,8 +208,10 @@ class EhostWriter:
                     continue
                 if modifier.category not in self.annotation_color_mapping:
                     self.annotation_color_mapping[modifier.category] = DEFAULT_COLOR
-                self.add_annotation(modifier.span, xml, self._i)
-                self.add_class_mention(modifier.span, modifier.category, xml, self._i, [])
+                mod_start, mod_end = modifier.modifier_span
+                mod_span = doc[mod_start:mod_end]
+                self.add_annotation(mod_span, xml, self._i)
+                self.add_class_mention(mod_span, modifier.category, xml, self._i, [])
                 self._i += 1
         if self.sections is True and hasattr(doc._, "section_titles"):
             for title in doc._.section_titles:

@@ -91,7 +91,9 @@ class RadiologyDocumentClassifier(BaseDocumentClassifier):
         for ent in doc.ents:
             ent._.linked_ents = tuple()
         for (ent, modifier) in doc._.context_graph.edges:
-            if ent.label_ in ALTERNATE_DIAGNOSES and modifier.span.text.lower() in LINK_PHRASES:
+            mod_start, mod_end = modifier.modifier_span
+            mod_text = doc[mod_start:mod_end].text.lower()
+            if ent.label_ in ALTERNATE_DIAGNOSES and mod_text in LINK_PHRASES:
                 # print(ent, modifier)
                 sent = ent.sent
                 span = doc[sent.start:ent.start]

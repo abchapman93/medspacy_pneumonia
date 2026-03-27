@@ -148,9 +148,11 @@ def create_html(doc, domain, add_legend=True, context=True, default_section_colo
                     continue
                 if modifier in visualized_modifiers:
                     continue
+                mod_start, mod_end = modifier.modifier_span
+                mod_span = doc[mod_start:mod_end]
                 ent_data = {
-                    "start": modifier.span.start_char,
-                    "end": modifier.span.end_char,
+                    "start": mod_span.start_char,
+                    "end": mod_span.end_char,
                     "label": modifier.category,
                 }
                 ents_data.append((ent_data, "modifier"))

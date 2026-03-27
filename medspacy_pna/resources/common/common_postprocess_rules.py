@@ -3,7 +3,7 @@ from medspacy.postprocess import PostprocessingPattern, PostprocessingRule
 
 from ...constants import TARGET_CONCEPTS, FINDINGS_CONCEPTS, PNEUMONIA_CONCEPTS
 
-def set_ignored(ent, i, value=True):
+def set_ignored(ent, i, input_span_type=None, span_group_name=None, value=True):
     ent._.is_ignored = value
 
 

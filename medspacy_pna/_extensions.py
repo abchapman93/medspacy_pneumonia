@@ -27,53 +27,68 @@ def set_doc_extensions():
         except ValueError as e: # If the attribute has already set, this will raise an error
             pass
 
+def _modifier_text(span, modifier):
+    """Get the text of a ConTextModifier using the span's doc.
+    In medspaCy >= 1.3, modifier_span returns (start, end) token indices
+    instead of a spaCy Span object.
+    """
+    start, end = modifier.modifier_span
+    return span.doc[start:end].text
+
+
+def _modifier_span_obj(span, modifier):
+    """Get the spaCy Span object for a ConTextModifier."""
+    start, end = modifier.modifier_span
+    return span.doc[start:end]
+
+
 def get_anatomy(span):
     """Naive getter function for anatomy. If the span is modified by any anatomical locations, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "LOCALIZED_ANATOMY":
-            return modifier.span#.text
+            return _modifier_span_obj(span, modifier)
 
 def get_possible_existence(span):
     """Naive getter function for possible_existence. If the span is modified by any possible existence, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "POSSIBLE_EXISTENCE":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_positive_existence(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "POSITIVE_EXISTENCE":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_decreased(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "DECREASED":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_increased(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "INCREASED":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_unchanged(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "UNCHANGED":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_improved(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "IMPROVED":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_worsened(span):
     """Naive getter function where of the span is modified, take the first one."""
     for modifier in span._.modifiers:
         if modifier.category == "WORSENED":
-            return modifier.span.text
+            return _modifier_text(span, modifier)
 
 def get_snippet(span, window=10, max_len=200):
     snippet = span._.window(window, left=True, right=True).text
