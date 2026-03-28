@@ -228,9 +228,7 @@ def build_nlp(domain=None, doc_cls_schema=None, cfg_file=None, model=None, doc_c
     # Replace the default context component (which has default rules) with an empty one
     # Our domain-specific rules will be added later from the config files
     nlp.remove_pipe("medspacy_context")
-    # match_target_sents_only=False: workaround for bug in medspaCy 1.3.1 where
-    # multi-sentence docs lose modifiers in non-first target sentences
-    context_config = {"rules": None, "match_target_sents_only": False}
+    context_config = {"rules": None}
     nlp.add_pipe("medspacy_context", after="medspacy_target_matcher", config=context_config)
 
     section_attrs = SECTION_ATTRS.get(domain, None)
